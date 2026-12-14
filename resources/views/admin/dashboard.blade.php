@@ -174,6 +174,10 @@
                             </th>
 
                             <th class="px-4 sm:px-6 py-3 sm:py-4 font-medium">
+                                Pembayaran
+                            </th>
+
+                            <th class="px-4 sm:px-6 py-3 sm:py-4 font-medium">
                                 Status
                             </th>
 
@@ -186,18 +190,47 @@
 
                             <tr>
 
+                                {{-- Invoice --}}
                                 <td class="px-4 sm:px-6 py-3 sm:py-4 font-medium text-gray-900">
-                                    {{ $transaksi->invoice }}
+                                    <a href="{{ route('admin.transactions.show', $transaksi->id) }}">
+                                        {{ $transaksi->invoice }}
+                                    </a>
                                 </td>
 
+                                {{-- nama pelanggan --}}
                                 <td class="px-4 sm:px-6 py-3 sm:py-4 text-gray-600">
                                     {{ $transaksi->customer->name }}
                                 </td>
 
+                                {{-- total --}}
                                 <td class="px-4 sm:px-6 py-3 sm:py-4 text-gray-600">
                                     Rp {{ number_format($transaksi->total_bayar, 0, ',', '.') }}
                                 </td>
 
+                                {{-- Pembayaran --}}
+                                <td class="px-4 sm:px-6 py-3 sm:py-4">
+
+                                    @php
+                                        $pembayaranLabel = [
+                                            'belum_bayar' => 'Belum Bayar',
+                                            'dibayar' => 'Dibayar',
+                                            'pending' => 'Pending',
+                                        ];
+
+                                        $pembayaranClass = [
+                                            'belum_bayar' => 'bg-gray-100 text-gray-700',
+                                            'dibayar' => 'bg-emerald-100 text-emerald-700',
+                                            'pending' => 'bg-yellow-100 text-yellow-700',
+                                        ];
+                                    @endphp
+
+                                    <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $pembayaranClass[$transaksi->status_pembayaran] ?? 'bg-gray-100 text-gray-700' }}">
+                                        {{ $pembayaranLabel[$transaksi->status_pembayaran] ?? ucfirst(str_replace('_', ' ', $transaksi->status_pembayaran ?? '-')) }}
+                                    </span>
+
+                                </td>
+
+                                {{-- status laundry --}}
                                 <td class="px-4 sm:px-6 py-3 sm:py-4">
 
                                     @php

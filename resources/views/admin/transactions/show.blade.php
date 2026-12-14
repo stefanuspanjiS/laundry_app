@@ -19,45 +19,53 @@
 
         <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
 
-            <a href="{{ route('admin.transactions.status.edit', $transaction) }}"
-                class="w-full sm:w-auto px-4 py-2.5 rounded-xl
-                bg-gray-900 text-white
-                text-sm font-medium text-center
-                hover:bg-gray-800">
-                Update Status
-            </a>
+            @if($transaction->total_berat == 0)
 
-            {{-- Bayar Sekarang --}}
-            @if($transaction->status_pembayaran === 'belum_bayar')
+                <a href="{{ route('admin.transactions.weight.edit', $transaction) }}"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl
+                    bg-blue-600 text-white
+                    text-sm font-medium text-center
+                    hover:bg-blue-700">
+                    Konfirmasi Berat
+                </a>
+
+            @else
+
+                <a href="{{ route('admin.transactions.status.edit', $transaction) }}"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl
+                    bg-gray-900 text-white
+                    text-sm font-medium text-center
+                    hover:bg-gray-800">
+                    Update Status
+                </a>
+
+                @if($transaction->status_pembayaran === 'belum_bayar')
+
+                    <a
+                        href="{{ route('admin.transactions.payment.cash', $transaction) }}"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl
+                            bg-green-600 text-white
+                            text-sm font-medium text-center
+                            hover:bg-green-700"
+                    >
+                        Bayar Cash
+                    </a>
+
+                @endif
 
                 <a
-                    href="{{ route('admin.transactions.payment.cash', $transaction) }}"
+                    href="{{ route('admin.transactions.edit', $transaction) }}"
                     class="w-full sm:w-auto px-4 py-2.5 rounded-xl
-                        bg-green-600 text-white
-                        text-sm font-medium text-center
-                        hover:bg-green-700"
+                        bg-gray-900 text-white
+                        text-sm font-medium text-center"
                 >
-                    Bayar Cash
+                    Edit
                 </a>
 
             @endif
 
             <a
-                href="{{ route(
-                    'admin.transactions.edit',
-                    $transaction
-                ) }}"
-                class="w-full sm:w-auto px-4 py-2.5 rounded-xl
-                    bg-gray-900 text-white
-                    text-sm font-medium text-center"
-            >
-                Edit
-            </a>
-
-            <a
-                href="{{ route(
-                    'admin.transactions.index'
-                ) }}"
+                href="{{ route('admin.transactions.index') }}"
                 class="w-full sm:w-auto px-4 py-2.5 rounded-xl
                     border border-gray-200
                     text-sm text-center"
@@ -288,18 +296,20 @@
                         </p>
                     </div>
 
-                    <a
-                        href="{{ route(
-                            'admin.transactions.status.edit',
-                            $transaction
-                        ) }}"
-                        class="text-sm font-medium
-                            text-gray-700
-                            hover:text-gray-900
-                            shrink-0"
-                    >
-                        Update Status →
-                    </a>
+                    @if($transaction->total_berat > 0)
+                        <a
+                            href="{{ route(
+                                'admin.transactions.status.edit',
+                                $transaction
+                            ) }}"
+                            class="text-sm font-medium
+                                text-gray-700
+                                hover:text-gray-900
+                                shrink-0"
+                        >
+                            Update Status →
+                        </a>
+                    @endif
 
                 </div>
 

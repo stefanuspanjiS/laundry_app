@@ -103,9 +103,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('packages', PackageController::class)
             ->except(['show']);
 
-    //Pesanan
+    // Pesanan
     Route::get('/pesanan', [PesananController::class, 'index'])
             ->name('pesanan.index');
+
+    // Pickup
+    Route::get('/pickup', [TransactionController::class, 'pickup'])
+        ->name('pickup.index');
 
     // Transaksi
     Route::resource('transactions', TransactionController::class)
@@ -116,6 +120,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::put('/transactions/{transaction}/status', [LaundryStatusController::class, 'update'])
             ->name('transactions.status.update');
+
+
+    // Konfirmasi Berat Aktual
+    Route::get('/transactions/{transaction}/weight', [
+        TransactionController::class,
+        'editWeight'
+    ])->name('transactions.weight.edit');
+
+    Route::put('/transactions/{transaction}/weight', [
+        TransactionController::class,
+        'updateWeight'
+    ])->name('transactions.weight.update');
+
 
     // Pembayaran
     Route::get('/payments', [
@@ -241,7 +258,13 @@ Route::prefix('pelanggan')
             ->name('history.index');
 
         // Profil
-        Route::get('/profil', [PelangganProfileController::class, 'index'])
+        Route::get('/profile', [PelangganProfileController::class, 'index'])
             ->name('profile.index');
+
+        Route::get('/profile/edit', [PelangganProfileController::class, 'edit'])
+            ->name('profile.edit');
+
+        Route::put('/profile', [PelangganProfileController::class, 'update'])
+            ->name('profile.update');
 
     });

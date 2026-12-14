@@ -64,6 +64,11 @@
                     Semua Status Laundry
                 </option>
 
+                <option value="belum_dikonfirmasi"
+                    {{ request('status_laundry') === 'belum_dikonfirmasi' ? 'selected' : '' }}>
+                    Belum Dikonfirmasi
+                </option>
+
                 <option value="menunggu"
                     {{ request('status_laundry') === 'menunggu' ? 'selected' : '' }}>
                     Menunggu
@@ -128,8 +133,179 @@
     </div>
 
 
-    {{-- Table --}}
-    <div class="overflow-x-auto">
+    {{-- TAMPILAN MOBILE --}}
+    <div class="sm:hidden p-3 space-y-3">
+
+        @forelse($transactions as $transaction)
+
+            <div class="border border-gray-200 rounded-xl p-4 bg-white">
+
+                {{-- Invoice dan Pelanggan --}}
+                <div class="flex items-start justify-between gap-3">
+
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-400">Invoice</p>
+
+                        <h3 class="font-semibold text-gray-900 break-all">
+                            {{ $transaction->invoice }}
+                        </h3>
+
+                        <p class="text-sm text-gray-600 mt-1 break-words">
+                            {{ $transaction->customer->name ?? '-' }}
+                        </p>
+                    </div>
+
+                    <div class="shrink-0 text-right">
+                        <p class="text-xs text-gray-400">Berat</p>
+                        <p class="text-sm font-semibold text-gray-800">
+                            {{ number_format($transaction->total_berat, 2, ',', '.') }} Kg
+                        </p>
+                    </div>
+
+                </div>
+
+                {{-- Total Pembayaran --}}
+                <div class="mt-3 py-3 border-y border-gray-100">
+                    <p class="text-xs text-gray-400">Total Pembayaran</p>
+
+                    <p class="text-lg font-bold text-gray-900">
+                        Rp {{ number_format($transaction->total_bayar, 0, ',', '.') }}
+                    </p>
+                </div>
+
+                {{-- Status --}}
+                <div class="grid grid-cols-2 gap-3 mt-3">
+
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1">Pembayaran</p>
+
+                        @if($transaction->status_pembayaran === 'dibayar')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-green-100 text-green-700 text-xs font-semibold">
+                                Dibayar
+                            </span>
+                        @elseif($transaction->status_pembayaran === 'belum_bayar')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-amber-100 text-amber-700 text-xs font-semibold">
+                                Belum Bayar
+                            </span>
+                        @elseif($transaction->status_pembayaran === 'dibatalkan')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-red-100 text-red-700 text-xs font-semibold">
+                                Dibatalkan
+                            </span>
+                        @else
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-gray-100 text-gray-600 text-xs font-semibold">
+                                {{ ucfirst(str_replace('_', ' ', $transaction->status_pembayaran)) }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1">Laundry</p>
+
+                        @if($transaction->status_laundry === 'menunggu')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-gray-100 text-gray-700 text-xs font-semibold">
+                                Menunggu
+                            </span>
+                        @elseif($transaction->status_laundry === 'dicuci')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-blue-100 text-blue-700 text-xs font-semibold">
+                                Dicuci
+                            </span>
+                        @elseif($transaction->status_laundry === 'dikeringkan')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-purple-100 text-purple-700 text-xs font-semibold">
+                                Dikeringkan
+                            </span>
+                        @elseif($transaction->status_laundry === 'disetrika')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-orange-100 text-orange-700 text-xs font-semibold">
+                                Disetrika
+                            </span>
+                        @elseif($transaction->status_laundry === 'siap_diambil')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-cyan-100 text-cyan-700 text-xs font-semibold">
+                                Siap Diambil
+                            </span>
+                        @elseif($transaction->status_laundry === 'selesai')
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-green-100 text-green-700 text-xs font-semibold">
+                                Selesai
+                            </span>
+                        @else
+                            <span class="inline-flex px-2.5 py-1 rounded-full
+                                         bg-gray-100 text-gray-600 text-xs font-semibold">
+                                {{ ucfirst(str_replace('_', ' ', $transaction->status_laundry)) }}
+                            </span>
+                        @endif
+                    </div>
+
+                </div>
+
+                {{-- Tombol Aksi --}}
+                <div class="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
+
+                    {{-- Detail --}}
+                    <a href="{{ route('admin.transactions.show', $transaction) }}"
+                       class="flex-1 inline-flex items-center justify-center gap-1
+                              px-2 py-2 rounded-lg bg-gray-100
+                              text-gray-700 text-xs font-medium
+                              hover:bg-gray-200 transition">
+                        Detail
+                    </a>
+
+                    {{-- Edit --}}
+                    <a href="{{ route('admin.transactions.edit', $transaction) }}"
+                       class="flex-1 inline-flex items-center justify-center gap-1
+                              px-2 py-2 rounded-lg bg-blue-50
+                              text-blue-700 text-xs font-medium
+                              hover:bg-blue-100 transition">
+                        Edit
+                    </a>
+
+                    {{-- Hapus --}}
+                    @if($transaction->status_pembayaran !== 'dibayar')
+
+                        <form action="{{ route('admin.transactions.destroy', $transaction) }}"
+                              method="POST"
+                              class="flex-1"
+                              onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')">
+
+                            @csrf
+                            @method('DELETE')
+
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center
+                                           px-2 py-2 rounded-lg bg-red-50
+                                           text-red-600 text-xs font-medium
+                                           hover:bg-red-100 transition">
+                                Hapus
+                            </button>
+
+                        </form>
+
+                    @endif
+
+                </div>
+
+            </div>
+
+        @empty
+
+            <div class="text-center py-8 text-gray-500 text-sm">
+                Belum ada data transaksi.
+            </div>
+
+        @endforelse
+
+    </div>
+
+
+    {{-- Table Dekstop --}}
+    <div class="hidden sm:block overflow-x-auto">
 
         <table class="w-full min-w-[900px] text-sm">
 

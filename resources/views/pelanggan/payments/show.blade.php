@@ -14,6 +14,22 @@
         </p>
     </div>
 
+    @if(session('error'))
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+            <p class="text-sm text-red-700">
+                {{ session('error') }}
+            </p>
+        </div>
+    @endif
+
+    @if(session('success'))
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3">
+            <p class="text-sm text-green-700">
+                {{ session('success') }}
+            </p>
+        </div>
+    @endif
+
 
     {{-- Ringkasan --}}
     <div class="rounded-xl border border-gray-100 bg-white shadow-sm">
@@ -46,15 +62,32 @@
             </div>
 
 
-            <div class="mt-4 flex justify-between">
+            <div class="mt-4 flex justify-between items-center">
 
                 <span class="text-sm text-gray-500">
                     Status
                 </span>
 
-                <span class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">
-                    Pending
-                </span>
+                @if($payment->status === 'success')
+                    <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                        Berhasil
+                    </span>
+
+                @elseif($payment->status === 'pending')
+                    <span class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">
+                        Menunggu Pembayaran
+                    </span>
+
+                @elseif($payment->status === 'failed')
+                    <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                        Gagal
+                    </span>
+
+                @else
+                    <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                        {{ ucfirst($payment->status) }}
+                    </span>
+                @endif
 
             </div>
 
@@ -64,7 +97,7 @@
 
 
     {{-- Pilihan Metode --}}
-    @if($payment->status === 'pending')
+    @if($payment->status === 'pending' && $payment->jumlah > 0)
 
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
 
@@ -144,11 +177,39 @@
                     href="{{ route('pelanggan.payments.midtrans', $payment) }}"
                     class="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
                 >
-                    Bayar dengan Midtrans
+                    @if($payment->snap_token)
+                        Lanjutkan Pembayaran
+                    @else
+                        Bayar dengan Midtrans
+                    @endif
                 </a>
 
             </div>
 
+        </div>
+
+     @elseif($payment->status === 'pending' && $payment->jumlah <= 0)
+
+        <div class="rounded-xl border border-yellow-200 bg-yellow-50 p-5">
+            <div class="flex items-start gap-3">
+
+                <div class="text-yellow-600 text-xl">
+                    ⚠
+                </div>
+
+                <div>
+                    <h3 class="font-semibold text-yellow-800">
+                        Pembayaran Belum Tersedia
+                    </h3>
+
+                    <p class="mt-1 text-sm text-yellow-700">
+                        Pesanan kamu masih menunggu proses penimbangan dan
+                        validasi berat oleh admin. Silakan tunggu hingga
+                        nominal pembayaran ditentukan.
+                    </p>
+                </div>
+
+            </div>
         </div>
 
     @else

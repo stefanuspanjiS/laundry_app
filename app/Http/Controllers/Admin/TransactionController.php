@@ -68,6 +68,22 @@ class TransactionController extends Controller
     }
 
     /**
+     * Daftar pesanan yang menunggu penjemputan.
+     */
+    public function pickup()
+    {
+        $transactions = Transaction::with('customer')
+            ->where('status_laundry', 'belum_dikonfirmasi')
+            ->latest('created_at')
+            ->paginate(10);
+
+        return view(
+            'admin.pickup.index',
+            compact('transactions')
+        );
+    }
+
+    /**
      * Form tambah transaksi
      */
     public function create()
@@ -79,12 +95,6 @@ class TransactionController extends Controller
             ->orderBy('name')
             ->get();
 
-        $cashiers = User::where(
-            'role',
-            User::ROLE_KASIR
-        )
-            ->orderBy('name')
-            ->get();
 
         // HANYA paket aktif
         $packages = Package::where('status', true)
@@ -95,8 +105,7 @@ class TransactionController extends Controller
             'admin.transactions.create',
             compact(
                 'customers',
-                'cashiers',
-                'packages'
+                'packages',
             )
         );
     }
@@ -119,16 +128,6 @@ class TransactionController extends Controller
                         }),
                 ],
 
-                'cashier_id' => [
-                    'required',
-                    Rule::exists('users', 'id')
-                        ->where(function ($query) {
-                            $query->where(
-                                'role',
-                                User::ROLE_KASIR
-                            );
-                        }),
-                ],
 
                 'tanggal_masuk' => [
                     'required',
@@ -191,12 +190,6 @@ class TransactionController extends Controller
 
                 'customer_id.exists' =>
                     'Pelanggan tidak valid.',
-
-                'cashier_id.required' =>
-                    'Kasir wajib dipilih.',
-
-                'cashier_id.exists' =>
-                    'Kasir tidak valid.',
 
                 'tanggal_masuk.required' =>
                     'Tanggal masuk wajib diisi.',
@@ -292,7 +285,7 @@ class TransactionController extends Controller
             $transaction = Transaction::create([
                 'invoice' => $invoice,
                 'customer_id' => $validated['customer_id'],
-                'cashier_id' => $validated['cashier_id'],
+                'cashier_id' => auth()->id(),
                 'total_berat' => $totalBerat,
                 'subtotal' => $subtotal,
                 'diskon' => $diskon,
@@ -316,7 +309,7 @@ class TransactionController extends Controller
             LaundryStatus::create([
                 'transaction_id' => $transaction->id,
                 'status' => 'menunggu',
-                'keterangan' => 'Transaksi laundry dibuat.',
+                'keterangan' => 'Transaksi laundry dibuat di tempat laundry.',
                 'updated_by' => auth()->id(),
             ]);
 
@@ -695,6 +688,165 @@ class TransactionController extends Controller
                     'Transaksi berhasil diperbarui.'
                 );
         });
+    }
+
+    /**
+     * Form konfirmasi berat aktual.
+     */
+    public function editWeight(Transaction $transaction)
+    {
+        // Konfirmasi hanya untuk transaksi yang belum ditimbang.
+        abort_unless(
+            $transaction->status_laundry === 'belum_dikonfirmasi'
+            && (float) $transaction->total_berat === 0.0,
+            403
+        );
+
+        $transaction->load([
+            'customer',
+            'details.package',
+        ]);
+
+        return view(
+            'admin.transactions.weight',
+            compact('transaction')
+        );
+    }
+
+    /**
+     * Menyimpan berat aktual dan menghitung total pembayaran.
+     */
+    public function updateWeight(
+        Request $request,
+        Transaction $transaction
+    ) {
+        // Pastikan transaksi memang belum dikonfirmasi.
+        abort_unless(
+            $transaction->status_laundry === 'belum_dikonfirmasi'
+            && (float) $transaction->total_berat === 0.0,
+            403
+        );
+
+        $validated = $request->validate([
+            'details' => [
+                'required',
+                'array',
+                'min:1',
+            ],
+
+            'details.*.berat' => [
+                'required',
+                'numeric',
+                'min:0.1',
+            ],
+        ], [
+            'details.required' => 'Berat aktual wajib diisi.',
+            'details.*.berat.required' => 'Berat setiap paket wajib diisi.',
+            'details.*.berat.numeric' => 'Berat harus berupa angka.',
+            'details.*.berat.min' => 'Berat minimal 0,1 kg.',
+        ]);
+
+        DB::transaction(function () use (
+            $validated,
+            $transaction
+        ) {
+            $transaction = Transaction::with([
+                'details',
+                'payment',
+            ])
+                ->lockForUpdate()
+                ->findOrFail($transaction->id);
+
+            // Pastikan jumlah detail sesuai dengan transaksi.
+            if (
+                count($validated['details']) !==
+                $transaction->details->count()
+            ) {
+                throw ValidationException::withMessages([
+                    'details' => 'Data detail transaksi tidak sesuai.',
+                ]);
+            }
+
+            $totalBerat = 0;
+            $subtotal = 0;
+
+            foreach ($transaction->details as $index => $detail) {
+                $berat = (float) $validated['details'][$index]['berat'];
+                $harga = (float) $detail->harga;
+
+                $detailSubtotal = $berat * $harga;
+
+                $detail->update([
+                    'berat' => $berat,
+                    'subtotal' => $detailSubtotal,
+                ]);
+
+                $totalBerat += $berat;
+                $subtotal += $detailSubtotal;
+            }
+
+            $diskon = (float) $transaction->diskon;
+
+            // Pastikan diskon tidak melebihi subtotal.
+            if ($diskon > $subtotal) {
+                throw ValidationException::withMessages([
+                    'details' => 'Diskon lebih besar dari subtotal setelah penimbangan.',
+                ]);
+            }
+
+            $totalBayar = $subtotal - $diskon;
+
+            // Perbarui transaksi.
+            $transaction->update([
+                'total_berat' => $totalBerat,
+                'subtotal' => $subtotal,
+                'total_bayar' => $totalBayar,
+            ]);
+
+            // Ubah status laundry secara langsung.
+            $transaction->status_laundry = 'menunggu';
+            $transaction->save();
+
+            // Perbarui data pembayaran berdasarkan transaction_id.
+            $payment = Payment::where(
+                'transaction_id',
+                $transaction->id
+            )->first();
+
+            if ($payment) {
+
+                $payment->jumlah = $totalBayar;
+                $payment->save();
+
+            } else {
+
+                Payment::create([
+                    'transaction_id' => $transaction->id,
+                    'metode' => null,
+                    'status' => 'pending',
+                    'jumlah' => $totalBayar,
+                    'midtrans_order_id' => null,
+                    'midtrans_transaction_id' => null,
+                    'paid_at' => null,
+                ]);
+
+            }
+
+            // Simpan riwayat perubahan status.
+            LaundryStatus::create([
+                'transaction_id' => $transaction->id,
+                'status' => 'menunggu',
+                'keterangan' => 'Berat aktual telah dikonfirmasi oleh admin. Total pembayaran telah dihitung.',
+                'updated_by' => auth()->id(),
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.transactions.show', $transaction)
+            ->with(
+                'success',
+                'Berat aktual berhasil dikonfirmasi dan total pembayaran telah dihitung.'
+            );
     }
 
     /**

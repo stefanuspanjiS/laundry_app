@@ -113,49 +113,6 @@
                     @enderror
                 </div>
 
-
-                {{-- Kasir --}}
-                <div>
-                    <label class="block text-sm font-medium
-                                  text-gray-700 mb-2">
-                        Kasir
-                    </label>
-
-                    <select
-                        name="cashier_id"
-                        required
-                        class="w-full rounded-xl border border-gray-300
-                               px-4 py-3 text-sm
-                               focus:border-gray-900 focus:ring-gray-900"
-                    >
-
-                        <option value="">
-                            Pilih Kasir
-                        </option>
-
-                        @foreach($cashiers as $cashier)
-
-                            <option
-                                value="{{ $cashier->id }}"
-                                {{ old('cashier_id') == $cashier->id
-                                    ? 'selected'
-                                    : '' }}
-                            >
-                                {{ $cashier->name }}
-                            </option>
-
-                        @endforeach
-
-                    </select>
-
-                    @error('cashier_id')
-                        <p class="text-sm text-red-500 mt-1">
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </div>
-
-
                 {{-- Tanggal Masuk --}}
                 <div>
                     <label class="block text-sm font-medium

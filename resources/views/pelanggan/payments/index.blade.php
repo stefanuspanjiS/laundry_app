@@ -1,3 +1,4 @@
+
 @extends('layouts.pelanggan')
 
 @section('content')
@@ -14,12 +15,12 @@
         </p>
     </div>
 
-
     <div class="rounded-xl border border-gray-100 bg-white shadow-sm">
 
         @if($pembayaran->count() > 0)
 
-            <div class="overflow-x-auto">
+            {{-- DESKTOP: TABEL --}}
+            <div class="hidden md:block overflow-x-auto">
 
                 <table class="min-w-full">
 
@@ -51,8 +52,7 @@
 
                     </thead>
 
-
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-gray-200">
 
                         @foreach($pembayaran as $payment)
 
@@ -117,6 +117,116 @@
                     </tbody>
 
                 </table>
+
+            </div>
+
+
+            {{-- MOBILE: KARTU PEMBAYARAN --}}
+            <div class="md:hidden bg-gray-100 p-3 space-y-4">
+
+                @foreach($pembayaran as $payment)
+
+                    <div class="bg-white p-5 space-y-4 border border-gray-300 rounded-xl">
+
+                        {{-- Invoice dan Jumlah --}}
+                        <div class="flex items-start justify-between gap-3">
+
+                            <div class="min-w-0">
+
+                                <p class="text-xs text-gray-500 mb-1">
+                                    Invoice
+                                </p>
+
+                                <p class="text-sm font-semibold text-gray-800 break-all">
+                                    {{ $payment->transaction?->invoice ?? '-' }}
+                                </p>
+
+                            </div>
+
+                            <div class="text-right shrink-0">
+
+                                <p class="text-xs text-gray-500 mb-1">
+                                    Jumlah
+                                </p>
+
+                                <p class="text-sm font-semibold text-gray-800">
+                                    Rp {{ number_format($payment->jumlah, 0, ',', '.') }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        {{-- Metode --}}
+                        <div>
+
+                            <p class="text-xs text-gray-500 mb-1">
+                                Metode Pembayaran
+                            </p>
+
+                            <p class="text-sm text-gray-600">
+                                {{ strtoupper($payment->metode ?? '-') }}
+                            </p>
+
+                        </div>
+
+                        {{-- Status --}}
+                        <div class="flex items-center justify-between gap-3">
+
+                            <p class="text-xs text-gray-500">
+                                Status Pembayaran
+                            </p>
+
+                            @if($payment->status === 'success')
+
+                                <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                                    Berhasil
+                                </span>
+
+                            @elseif($payment->status === 'pending')
+
+                                <span class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">
+                                    Belum Bayar
+                                </span>
+
+                            @elseif($payment->status === 'failed')
+
+                                <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                                    Gagal
+                                </span>
+
+                            @elseif($payment->status === 'expire')
+
+                                <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                                    Expired
+                                </span>
+
+                            @else
+
+                                <span class="inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                                    {{ ucfirst($payment->status) }}
+                                </span>
+
+                            @endif
+
+                        </div>
+
+                        {{-- Tanggal --}}
+                        <div class="pt-2 border-t border-gray-100">
+
+                            <p class="text-xs text-gray-500">
+                                Tanggal Pembayaran
+                            </p>
+
+                            <p class="text-sm text-gray-600 mt-1">
+                                {{ $payment->paid_at?->format('d/m/Y H:i') ?? 'Belum Bayar' }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                @endforeach
 
             </div>
 

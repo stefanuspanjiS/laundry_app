@@ -14,6 +14,8 @@ class Payment extends Model
         'metode',
         'midtrans_order_id',
         'midtrans_transaction_id',
+        'snap_token',
+        'midtrans_redirect_url',
         'jumlah',
         'status',
         'paid_at'

@@ -129,38 +129,41 @@
 
             </nav>
 
-
             {{-- AUTH BUTTON --}}
             <div class="flex items-center gap-2">
 
+                {{-- LOGIN --}}
                 <a
                     href="{{ route('login') }}"
-                    class="hidden sm:inline-flex
-                           px-4 py-2.5
-                           rounded-xl
-                           text-sm font-semibold
-                           text-gray-700
-                           hover:bg-gray-100
-                           transition"
+                    class="inline-flex items-center justify-center
+                        px-4 py-2.5
+                        rounded-xl
+                        border border-gray-300
+                        text-sm font-semibold
+                        text-gray-700
+                        hover:bg-gray-100
+                        transition"
                 >
                     Login
                 </a>
 
+                {{-- REGISTER --}}
                 <a
                     href="{{ route('register') }}"
-                    class="inline-flex
-                           px-4 py-2.5
-                           rounded-xl
-                           bg-gray-900
-                           text-white
-                           text-sm font-semibold
-                           hover:bg-gray-800
-                           transition"
+                    class="inline-flex items-center justify-center
+                        px-4 py-2.5
+                        rounded-xl
+                        bg-gray-900
+                        text-white
+                        text-sm font-semibold
+                        hover:bg-gray-800
+                        transition"
                 >
                     Register
                 </a>
 
             </div>
+
 
         </div>
 

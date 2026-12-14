@@ -20,7 +20,10 @@ class Transaction extends Model
         'status_pembayaran',
         'status_laundry',
         'tanggal_masuk',
-        'tanggal_selesai'
+        'tanggal_selesai',
+        'pickup_address',
+        'pickup_latitude',
+        'pickup_longitude',
     ];
 
     protected $casts = [

@@ -71,7 +71,8 @@ class PaymentController extends Controller
 
         $payments = $query
             ->latest()
-            ->paginate(10);
+            ->paginate(5)
+            ->withQueryString();
 
         // Statistik
         $pembayaranBerhasil = Payment::where(

@@ -56,17 +56,35 @@ class OrderController extends Controller
                 'exists:packages,id',
             ],
 
-            'berat' => [
+            'pickup_address' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'pickup_latitude' => [
                 'required',
                 'numeric',
-                'min:0.1',
+                'between:-90,90',
+            ],
+
+            'pickup_longitude' => [
+                'required',
+                'numeric',
+                'between:-180,180',
             ],
         ], [
             'package_id.required' => 'Silakan pilih paket laundry.',
             'package_id.exists' => 'Paket laundry tidak ditemukan.',
-            'berat.required' => 'Berat laundry wajib diisi.',
-            'berat.numeric' => 'Berat laundry harus berupa angka.',
-            'berat.min' => 'Berat laundry minimal 0,1 kg.',
+
+            'pickup_address.required' => 'Alamat penjemputan wajib diisi.',
+            'pickup_address.max' => 'Alamat penjemputan maksimal 255 karakter.',
+
+            'pickup_latitude.required' => 'Silakan tentukan lokasi penjemputan pada peta.',
+            'pickup_latitude.numeric' => 'Koordinat latitude tidak valid.',
+
+            'pickup_longitude.required' => 'Silakan tentukan lokasi penjemputan pada peta.',
+            'pickup_longitude.numeric' => 'Koordinat longitude tidak valid.',
         ]);
 
 
@@ -82,19 +100,23 @@ class OrderController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Hitung harga
+        | Nilai awal transaksi
         |--------------------------------------------------------------------------
+        |
+        | Berat dan total pembayaran belum ditentukan karena pakaian
+        | akan ditimbang terlebih dahulu oleh pihak laundry.
+        |
         */
 
-        $berat = (float) $validated['berat'];
+        $berat = 0;
 
         $harga = (float) $package->harga_per_kg;
 
-        $subtotal = $berat * $harga;
+        $subtotal = 0;
 
         $diskon = 0;
 
-        $totalBayar = $subtotal - $diskon;
+        $totalBayar = 0;
 
 
         /*
@@ -109,7 +131,8 @@ class OrderController extends Controller
             $subtotal,
             $diskon,
             $totalBayar,
-            $package
+            $package,
+            $validated
         ) {
 
             /*
@@ -137,6 +160,7 @@ class OrderController extends Controller
                 // Pesanan dari pelanggan belum memiliki kasir
                 'cashier_id' => null,
 
+                // Berat akan diisi setelah pakaian ditimbang
                 'total_berat' => $berat,
 
                 'subtotal' => $subtotal,
@@ -145,15 +169,22 @@ class OrderController extends Controller
 
                 'total_bayar' => $totalBayar,
 
-                // Belum benar-benar dibayar
+                // Belum dilakukan pembayaran
                 'status_pembayaran' => 'belum_bayar',
 
                 // Status laundry awal
-                'status_laundry' => 'menunggu',
+                'status_laundry' => 'belum_dikonfirmasi',
 
                 'tanggal_masuk' => now(),
 
                 'tanggal_selesai' => null,
+
+                // Lokasi penjemputan pelanggan
+                'pickup_address' => $validated['pickup_address'],
+
+                'pickup_latitude' => $validated['pickup_latitude'],
+
+                'pickup_longitude' => $validated['pickup_longitude'],
             ]);
 
 
@@ -168,6 +199,7 @@ class OrderController extends Controller
 
                 'package_id' => $package->id,
 
+                // Berat akan diisi oleh petugas laundry
                 'berat' => $berat,
 
                 'harga' => $harga,
@@ -181,7 +213,8 @@ class OrderController extends Controller
             | Payment
             |--------------------------------------------------------------------------
             |
-            | Setiap transaksi baru langsung memiliki record payment.
+            | Record pembayaran dibuat dengan jumlah 0.
+            | Jumlah pembayaran akan diperbarui setelah pakaian ditimbang.
             |
             */
 
@@ -191,7 +224,7 @@ class OrderController extends Controller
                 // Metode belum dipilih
                 'metode' => null,
 
-                // Status awal pembayaran
+                // Menunggu proses penimbangan dan pembayaran
                 'status' => 'pending',
 
                 'jumlah' => $totalBayar,
@@ -213,9 +246,9 @@ class OrderController extends Controller
             LaundryStatus::create([
                 'transaction_id' => $transaction->id,
 
-                'status' => 'menunggu',
+                'status' => 'belum_dikonfirmasi',
 
-                'keterangan' => 'Pesanan dibuat oleh pelanggan.',
+                'keterangan' => 'Pesanan dibuat oleh pelanggan. Menunggu penjemputan dan penimbangan pakaian.',
 
                 'updated_by' => auth()->id(),
             ]);
@@ -233,9 +266,13 @@ class OrderController extends Controller
 
         return redirect()
             ->route('pelanggan.orders.show', $transaction)
-            ->with('success', 'Pesanan berhasil dibuat.');
+            ->with('success', 'Pesanan berhasil dibuat. Silakan menunggu penjemputan dan penimbangan pakaian.');
     }
 
+
+    /**
+     * Menampilkan detail pesanan pelanggan.
+     */
     public function show(Transaction $transaction)
     {
         /*

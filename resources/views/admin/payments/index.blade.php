@@ -254,8 +254,103 @@
             </h2>
         </div>
 
+        {{-- Tampilan Mobile --}}
+        <div class="sm:hidden p-3 space-y-3">
 
-        <div class="overflow-x-auto">
+            @forelse($payments as $payment)
+
+                <div class="border border-gray-200 rounded-xl p-4 space-y-3">
+
+                    {{-- Invoice dan Tanggal --}}
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs text-gray-500">Invoice</p>
+                            <p class="font-semibold text-gray-900 text-sm break-all">
+                                {{ $payment->transaction->invoice }}
+                            </p>
+                        </div>
+
+                        <p class="text-xs text-gray-500 whitespace-nowrap">
+                            {{ $payment->created_at->format('d M Y') }}
+                        </p>
+                    </div>
+
+                    <div class="border-t border-gray-100"></div>
+
+                    {{-- Pelanggan --}}
+                    <div>
+                        <p class="text-xs text-gray-500">Pelanggan</p>
+                        <p class="text-sm font-medium text-gray-900">
+                            {{ $payment->transaction->customer->name }}
+                        </p>
+                    </div>
+
+                    {{-- Metode dan Jumlah --}}
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <p class="text-xs text-gray-500">Metode</p>
+                            <p class="text-sm font-medium text-gray-700 capitalize">
+                                {{ $payment->metode }}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-gray-500">Jumlah</p>
+                            <p class="text-sm font-semibold text-gray-900">
+                                Rp {{ number_format($payment->jumlah, 0, ',', '.') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- Status --}}
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Status Pembayaran</p>
+
+                        @if($payment->status === 'success')
+                            <span class="inline-flex px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-medium">
+                                Berhasil
+                            </span>
+
+                        @elseif($payment->status === 'pending')
+                            <span class="inline-flex px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium">
+                                Pending
+                            </span>
+
+                        @elseif($payment->status === 'failed')
+                            <span class="inline-flex px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-medium">
+                                Gagal
+                            </span>
+
+                        @else
+                            <span class="inline-flex px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-medium">
+                                Expired
+                            </span>
+                        @endif
+                    </div>
+
+                    {{-- Tombol Detail --}}
+                    <div class="pt-2 border-t border-gray-100">
+                        <a
+                            href="{{ route('admin.payments.show', $payment) }}"
+                            class="block w-full text-center px-4 py-2.5 rounded-lg bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition"
+                        >
+                            Lihat Detail
+                        </a>
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="text-center py-10 text-gray-500">
+                    <p class="text-sm">Belum ada data pembayaran.</p>
+                </div>
+
+            @endforelse
+
+        </div>
+
+        <div class="hidden sm:block overflow-x-auto">
 
             <table class="w-full min-w-[850px] text-sm">
 

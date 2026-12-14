@@ -114,6 +114,7 @@
 
                         @php
                             $statusLabel = [
+                                'belum_dikonfirmasi' => 'Menunggu Penimbangan',
                                 'menunggu' => 'Menunggu',
                                 'dicuci' => 'Dicuci',
                                 'dikeringkan' => 'Dikeringkan',
@@ -123,6 +124,7 @@
                             ];
 
                             $statusClass = [
+                                'belum_dikonfirmasi' => 'bg-red-100 text-red-700',
                                 'menunggu' => 'bg-gray-100 text-gray-700',
                                 'dicuci' => 'bg-blue-100 text-blue-700',
                                 'dikeringkan' => 'bg-cyan-100 text-cyan-700',
@@ -250,7 +252,7 @@
                                     Detail Pesanan
                                 </a>
 
-                                @if($transaction->payment?->status === 'pending')
+                                @if($transaction->payment?->status === 'pending' && $transaction->status_laundry !== 'belum_dikonfirmasi')
 
                                     <a
                                         href="{{ route('pelanggan.payments.show', $transaction->payment) }}"
@@ -362,6 +364,7 @@
 
                             @php
                                 $statusLabel = [
+                                    'belum_dikonfirmasi' => 'Menunggu Penimbangan',
                                     'menunggu' => 'Menunggu',
                                     'dicuci' => 'Dicuci',
                                     'dikeringkan' => 'Dikeringkan',
@@ -371,6 +374,7 @@
                                 ];
 
                                 $statusClass = [
+                                    'belum_dikonfirmasi' => 'bg-red-100 text-red-700',
                                     'menunggu' => 'bg-gray-100 text-gray-700',
                                     'dicuci' => 'bg-blue-100 text-blue-700',
                                     'dikeringkan' => 'bg-cyan-100 text-cyan-700',
@@ -462,7 +466,7 @@
                                         Detail
                                     </a>
 
-                                    @if($transaction->payment?->status === 'pending')
+                                    @if($transaction->payment?->status === 'pending' && $transaction->status_laundry !== 'belum_dikonfirmasi')
 
                                         <a
                                             href="{{ route('pelanggan.payments.show', $transaction->payment) }}"

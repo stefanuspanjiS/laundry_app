@@ -128,7 +128,204 @@
         </div>
 
 
-        <div class="overflow-x-auto">
+        {{-- TAMPILAN MOBILE --}}
+        <div class="sm:hidden p-3 space-y-3">
+
+            @forelse($pesanan as $item)
+
+                <div class="border border-gray-200 rounded-xl p-4 bg-white">
+
+                    {{-- Invoice dan Tanggal --}}
+                    <div class="flex items-start justify-between gap-3">
+
+                        <div class="min-w-0">
+                            <p class="text-xs text-gray-400">
+                                Invoice
+                            </p>
+
+                            <h3 class="font-semibold text-gray-900 break-all">
+                                {{ $item->invoice }}
+                            </h3>
+
+                            <p class="text-xs text-gray-500 mt-1">
+                                {{ $item->tanggal_masuk?->format('d M Y') ?? '-' }}
+                            </p>
+                        </div>
+
+                        <span class="shrink-0 text-xs text-gray-500">
+                            #{{ $loop->iteration }}
+                        </span>
+
+                    </div>
+
+                    {{-- Informasi Pelanggan --}}
+                    <div class="mt-3">
+                        <p class="text-xs text-gray-400 mb-1">
+                            Pelanggan
+                        </p>
+
+                        <p class="text-sm font-medium text-gray-900">
+                            {{ $item->customer?->name ?? '-' }}
+                        </p>
+
+                        <p class="text-xs text-gray-500 mt-1">
+                            {{ $item->customer?->phone ?? '-' }}
+                        </p>
+                    </div>
+
+                    {{-- Berat dan Total --}}
+                    <div class="grid grid-cols-2 gap-3 mt-3 py-3 border-y border-gray-100">
+
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">
+                                Berat
+                            </p>
+
+                            <p class="text-sm font-semibold text-gray-800">
+                                {{ number_format($item->total_berat, 2, ',', '.') }} kg
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">
+                                Total
+                            </p>
+
+                            <p class="text-sm font-semibold text-gray-900">
+                                Rp {{ number_format($item->total_bayar, 0, ',', '.') }}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {{-- Status --}}
+                    <div class="grid grid-cols-2 gap-3 mt-3">
+
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">
+                                Pembayaran
+                            </p>
+
+                            @if($item->status_pembayaran === 'dibayar')
+
+                                <span class="inline-flex items-center px-2.5 py-1
+                                             rounded-full text-xs font-medium
+                                             bg-green-100 text-green-700">
+                                    Dibayar
+                                </span>
+
+                            @else
+
+                                <span class="inline-flex items-center px-2.5 py-1
+                                             rounded-full text-xs font-medium
+                                             bg-yellow-100 text-yellow-700">
+                                    Belum Bayar
+                                </span>
+
+                            @endif
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-gray-400 mb-1">
+                                Status Laundry
+                            </p>
+
+                            @php
+                                $statusClass = match($item->status_laundry) {
+                                    'menunggu' => 'bg-gray-100 text-gray-700',
+                                    'dicuci' => 'bg-blue-100 text-blue-700',
+                                    'dikeringkan' => 'bg-cyan-100 text-cyan-700',
+                                    'disetrika' => 'bg-purple-100 text-purple-700',
+                                    'siap_diambil' => 'bg-green-100 text-green-700',
+                                    default => 'bg-gray-100 text-gray-700',
+                                };
+
+                                $statusLabel = $statuses[$item->status_laundry]
+                                    ?? ucfirst(str_replace('_', ' ', $item->status_laundry));
+                            @endphp
+
+                            <span class="inline-flex items-center px-2.5 py-1
+                                         rounded-full text-xs font-medium
+                                         {{ $statusClass }}">
+                                {{ $statusLabel }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    {{-- Update Status --}}
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+
+                        <a
+                            href="{{ route('admin.transactions.status.edit', $item) }}"
+                            class="w-full inline-flex items-center justify-center gap-2
+                                   px-4 py-2.5 rounded-xl
+                                   bg-gray-900 text-white
+                                   text-sm font-medium
+                                   hover:bg-gray-800 transition"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="w-4 h-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M4 6h16M4 12h16M4 18h16"
+                                />
+                            </svg>
+
+                            Update Status
+                        </a>
+
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="text-center py-10">
+
+                    <div class="w-12 h-12 rounded-full bg-gray-100
+                                flex items-center justify-center mx-auto mb-3">
+
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="w-6 h-6 text-gray-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"
+                            />
+                        </svg>
+
+                    </div>
+
+                    <p class="font-medium text-gray-900">
+                        Tidak ada pesanan
+                    </p>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Semua pesanan sudah selesai.
+                    </p>
+
+                </div>
+
+            @endforelse
+
+        </div>
+
+        {{-- TABEL DESKTOP --}}
+        <div class="hidden sm:block overflow-x-auto">
 
             <table class="w-full min-w-[900px] text-sm">
 

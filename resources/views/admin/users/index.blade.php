@@ -140,7 +140,130 @@
     </div>
 
 
-    <div class="overflow-x-auto">
+    {{-- TAMPILAN MOBILE --}}
+    <div class="sm:hidden p-3 space-y-3">
+
+        @forelse($users as $user)
+
+            <div class="border border-gray-200 rounded-xl p-4 bg-white">
+
+                {{-- Informasi User --}}
+                <div class="flex items-start justify-between gap-3">
+
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-400">
+                            User #{{ $loop->iteration }}
+                        </p>
+
+                        <h3 class="font-semibold text-gray-900 break-words">
+                            {{ $user->name }}
+                        </h3>
+
+                        <p class="text-sm text-gray-500 break-all mt-1">
+                            {{ $user->email }}
+                        </p>
+                    </div>
+
+                    @if($user->role === 'admin')
+                        <span class="shrink-0 inline-flex px-2.5 py-1 rounded-full
+                                     bg-gray-900 text-white text-xs">
+                            Admin
+                        </span>
+                    @elseif($user->role === 'kasir')
+                        <span class="shrink-0 inline-flex px-2.5 py-1 rounded-full
+                                     bg-gray-100 text-gray-700 text-xs">
+                            Kasir
+                        </span>
+                    @else
+                        <span class="shrink-0 inline-flex px-2.5 py-1 rounded-full
+                                     bg-gray-100 text-gray-700 text-xs">
+                            Pelanggan
+                        </span>
+                    @endif
+
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-gray-100">
+                    <p class="text-xs text-gray-400 mb-1">
+                        Nomor HP
+                    </p>
+
+                    <p class="text-sm text-gray-700">
+                        {{ $user->phone ?? '-' }}
+                    </p>
+                </div>
+
+                {{-- Tombol Aksi --}}
+                <div class="flex gap-2 mt-4">
+
+                    <a href="{{ route('admin.users.edit', $user) }}"
+                       class="flex-1 inline-flex items-center justify-center gap-2
+                              px-3 py-2 rounded-lg bg-gray-100
+                              text-gray-700 text-sm font-medium
+                              hover:bg-gray-200 transition">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="w-4 h-4"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="currentColor">
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5
+                                     M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+
+                        Edit
+                    </a>
+
+                    <form action="{{ route('admin.users.destroy', $user) }}"
+                          method="POST"
+                          class="flex-1"
+                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus user ini?')">
+
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit"
+                                class="w-full inline-flex items-center justify-center gap-2
+                                       px-3 py-2 rounded-lg bg-red-50
+                                       text-red-600 text-sm font-medium
+                                       hover:bg-red-100 transition">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 class="w-4 h-4"
+                                 fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6
+                                         M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3
+                                         M4 7h16"/>
+                            </svg>
+
+                            Hapus
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        @empty
+
+            <div class="text-center py-8 text-gray-500 text-sm">
+                Belum ada data user.
+            </div>
+
+        @endforelse
+
+    </div>
+
+    <div class="hidden sm:block overflow-x-auto">
 
         <table class="w-full min-w-[800px] text-sm">
 

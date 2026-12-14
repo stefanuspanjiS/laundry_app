@@ -1,3 +1,4 @@
+
 @extends('layouts.pelanggan')
 
 @section('content')
@@ -11,7 +12,7 @@
         </h1>
 
         <p class="mt-1 text-sm text-gray-500">
-            Pilih paket laundry dan masukkan berat pakaian kamu.
+            Pilih paket laundry dan tentukan lokasi penjemputan pakaian.
         </p>
     </div>
 
@@ -115,7 +116,6 @@
 
                         <option
                             value="{{ $package->id }}"
-                            data-price="{{ $package->harga_per_kg }}"
                             @selected(old('package_id') == $package->id)
                         >
                             {{ $package->nama_paket }}
@@ -137,101 +137,89 @@
             </div>
 
 
-            {{-- Berat --}}
+            {{-- Lokasi Penjemputan --}}
             <div class="min-w-0">
 
                 <label
-                    for="berat"
+                    for="pickup_address"
                     class="block text-sm font-medium text-gray-700"
                 >
-                    Berat Laundry
+                    Alamat Penjemputan
                 </label>
 
-                <div class="relative mt-2">
-
-                    <input
-                        type="number"
-                        name="berat"
-                        id="berat"
-                        value="{{ old('berat') }}"
-                        min="0.1"
-                        step="0.1"
-                        required
-                        placeholder="Contoh: 3.5"
-                        class="block w-full min-w-0 rounded-lg border border-gray-300 px-3 py-3 pr-12 text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:px-4 sm:pr-14"
-                    >
-
-                    <span
-                        class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 sm:right-4"
-                    >
-                        kg
-                    </span>
-
-                </div>
+                <textarea
+                    name="pickup_address"
+                    id="pickup_address"
+                    rows="3"
+                    placeholder="Masukkan alamat penjemputan atau pilih titik pada peta"
+                    class="mt-2 block w-full min-w-0 rounded-lg border border-gray-300 px-3 py-3 text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:px-4"
+                >{{ old('pickup_address', auth()->user()->address) }}</textarea>
 
                 <p class="mt-2 text-xs text-gray-500">
-                    Masukkan berat laundry dalam kilogram.
+                    Jika alamat tidak diisi, sistem dapat menggunakan alamat
+                    yang tersimpan pada profil pelanggan.
                 </p>
 
             </div>
 
 
-            {{-- Estimasi Harga --}}
-            <div class="w-full min-w-0 rounded-lg bg-gray-50 p-4 sm:p-5">
+            {{-- Peta OpenStreetMap --}}
+            <div class="min-w-0">
 
-                <div class="flex items-center justify-between gap-4">
+                <label class="block text-sm font-medium text-gray-700">
+                    Titik Lokasi Penjemputan
+                </label>
 
-                    <span class="shrink-0 text-sm text-gray-600">
-                        Harga per kg
-                    </span>
+                <p class="mt-1 text-xs text-gray-500">
+                    Klik pada peta atau geser penanda untuk menentukan lokasi penjemputan.
+                </p>
 
-                    <span
-                        id="harga_per_kg"
-                        class="min-w-0 break-words text-right text-sm font-medium text-gray-800"
-                    >
-                        Rp 0
-                    </span>
+                <div
+                    id="pickup-map"
+                    class="z-0 mt-3 h-80 w-full overflow-hidden rounded-lg border border-gray-300 sm:h-96"
+                ></div>
 
-                </div>
+                <p
+                    id="coordinate-info"
+                    class="mt-2 break-words text-xs text-gray-500"
+                >
+                    Belum ada titik lokasi yang dipilih.
+                </p>
+
+                {{-- Koordinat Latitude --}}
+                <input
+                    type="hidden"
+                    name="pickup_latitude"
+                    id="pickup_latitude"
+                    value="{{ old('pickup_latitude') }}"
+                >
+
+                {{-- Koordinat Longitude --}}
+                <input
+                    type="hidden"
+                    name="pickup_longitude"
+                    id="pickup_longitude"
+                    value="{{ old('pickup_longitude') }}"
+                >
+
+                <button
+                    type="button"
+                    id="reset-location"
+                    class="mt-3 text-sm font-medium text-red-600 transition hover:text-red-700"
+                >
+                    Hapus titik lokasi
+                </button>
+
+            </div>
 
 
-                <div class="mt-3 flex items-center justify-between gap-4">
+            {{-- Informasi Penimbangan --}}
+            <div class="w-full min-w-0 rounded-lg bg-blue-50 p-4">
 
-                    <span class="shrink-0 text-sm text-gray-600">
-                        Berat
-                    </span>
-
-                    <span
-                        id="display_berat"
-                        class="min-w-0 break-words text-right text-sm font-medium text-gray-800"
-                    >
-                        0 kg
-                    </span>
-
-                </div>
-
-
-                <div class="my-4 border-t border-gray-200"></div>
-
-
-                <div class="flex items-start justify-between gap-4">
-
-                    <span class="min-w-0 font-semibold text-gray-800">
-                        Estimasi Total
-                    </span>
-
-                    <span
-                        id="total_harga"
-                        class="shrink-0 text-right text-lg font-bold text-blue-600 sm:text-xl"
-                    >
-                        Rp 0
-                    </span>
-
-                </div>
-
-                <p class="mt-2 break-words text-xs text-gray-400">
-                    Estimasi ini hanya untuk membantu perhitungan.
-                    Total pembayaran akan dihitung kembali oleh sistem.
+                <p class="text-sm text-blue-800">
+                    Berat pakaian akan ditimbang oleh pihak laundry setelah
+                    proses penjemputan. Total pembayaran akan dihitung
+                    berdasarkan berat aktual tersebut.
                 </p>
 
             </div>
@@ -263,61 +251,145 @@
 </div>
 
 
-{{-- JavaScript hanya untuk preview harga --}}
+{{-- Leaflet CSS --}}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+>
+
+
+{{-- Leaflet JavaScript --}}
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+></script>
+
+
+{{-- JavaScript Peta --}}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
 
-        const packageSelect = document.getElementById('package_id');
-        const beratInput = document.getElementById('berat');
+    const latitudeInput = document.getElementById('pickup_latitude');
+    const longitudeInput = document.getElementById('pickup_longitude');
+    const coordinateInfo = document.getElementById('coordinate-info');
+    const resetButton = document.getElementById('reset-location');
 
-        const hargaPerKg = document.getElementById('harga_per_kg');
-        const displayBerat = document.getElementById('display_berat');
-        const totalHarga = document.getElementById('total_harga');
+    // Titik awal peta: Indonesia
+    const defaultLatitude = -2.5489;
+    const defaultLongitude = 118.0149;
+
+    // Ambil koordinat lama jika form dikembalikan karena validasi gagal
+    const oldLatitude = parseFloat(latitudeInput.value);
+    const oldLongitude = parseFloat(longitudeInput.value);
+
+    const hasOldLocation =
+        Number.isFinite(oldLatitude) &&
+        Number.isFinite(oldLongitude);
+
+    // Inisialisasi peta
+    const map = L.map('pickup-map').setView(
+        hasOldLocation
+            ? [oldLatitude, oldLongitude]
+            : [defaultLatitude, defaultLongitude],
+        hasOldLocation ? 16 : 5
+    );
+
+    // Tile OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
 
 
-        function formatRupiah(number) {
+    // Memasang atau memindahkan marker
+    function setLocation(latitude, longitude) {
 
-            return new Intl.NumberFormat('id-ID', {
-                maximumFractionDigits: 0
-            }).format(number);
+        latitudeInput.value = latitude.toFixed(7);
+        longitudeInput.value = longitude.toFixed(7);
+
+        if (marker) {
+
+            marker.setLatLng([latitude, longitude]);
+
+        } else {
+
+            marker = L.marker([latitude, longitude], {
+                draggable: true
+            }).addTo(map);
+
+            // Jika marker digeser
+            marker.on('dragend', function (event) {
+
+                const position = event.target.getLatLng();
+
+                setLocation(
+                    position.lat,
+                    position.lng
+                );
+
+            });
 
         }
 
+        coordinateInfo.textContent =
+            'Latitude: ' + latitude.toFixed(7) +
+            ' | Longitude: ' + longitude.toFixed(7);
 
-        function updateEstimate() {
-
-            const selectedOption =
-                packageSelect.options[packageSelect.selectedIndex];
-
-            const price =
-                parseFloat(selectedOption?.dataset.price || 0);
-
-            const berat =
-                parseFloat(beratInput.value || 0);
-
-            const total =
-                price * berat;
+    }
 
 
-            hargaPerKg.textContent =
-                'Rp ' + formatRupiah(price);
+    // Klik peta untuk memilih lokasi
+    map.on('click', function (event) {
 
-            displayBerat.textContent =
-                berat + ' kg';
-
-            totalHarga.textContent =
-                'Rp ' + formatRupiah(total);
-
-        }
-
-
-        packageSelect.addEventListener('change', updateEstimate);
-
-        beratInput.addEventListener('input', updateEstimate);
-
-        updateEstimate();
+        setLocation(
+            event.latlng.lat,
+            event.latlng.lng
+        );
 
     });
+
+
+    // Tampilkan kembali marker jika ada koordinat lama
+    if (hasOldLocation) {
+
+        setLocation(
+            oldLatitude,
+            oldLongitude
+        );
+
+    }
+
+
+    // Hapus titik lokasi
+    resetButton.addEventListener('click', function () {
+
+        latitudeInput.value = '';
+        longitudeInput.value = '';
+
+        if (marker) {
+
+            map.removeLayer(marker);
+            marker = null;
+
+        }
+
+        coordinateInfo.textContent =
+            'Belum ada titik lokasi yang dipilih.';
+
+    });
+
+
+    // Memastikan ukuran peta tampil dengan benar
+    setTimeout(function () {
+
+        map.invalidateSize();
+
+    }, 300);
+
+});
 </script>
 
 @endsection
